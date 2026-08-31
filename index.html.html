@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teclado que Transforma — Tutor de Digitação</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap');
+
+  :root{
+    --bg-deep:#1F3A2E;
+    --bg-panel:#28473A;
+    --key-face:#F7F3E8;
+    --key-shadow:#B8A98A;
+    --accent-yellow:#F2C14E;
+    --accent-teal:#5B8C7B;
+    --accent-coral:#E85D4E;
+    --text-cream:#F7F3E8;
+    --text-muted:#B7CFC1;
+    --font-display: 'Nunito', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+  }
+
+  *{ box-sizing:border-box; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(242,193,78,0.07), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(91,140,123,0.15), transparent 50%),
+      var(--bg-deep);
+    color:var(--text-cream);
+    font-family:var(--font-display);
+    padding:32px 20px 60px;
+  }
+
+  .wrap{ max-width:860px; margin:0 auto; }
+
+  header{ text-align:center; margin-bottom:28px; }
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--accent-yellow);
+    margin-bottom:10px;
+  }
+  h1{
+    font-size:clamp(28px,5vw,42px);
+    margin:0 0 8px;
+    font-weight:800;
+    line-height:1.1;
+  }
+  h1 span{ color:var(--accent-yellow); }
+  .sub{ color:var(--text-muted); font-size:15px; max-width:520px; margin:0 auto; }
+
+  .setup{
+    display:flex; flex-wrap:wrap; gap:12px;
+    justify-content:center; align-items:center;
+    margin:24px 0 8px;
+  }
+  .field{ display:flex; flex-direction:column; gap:6px; align-items:flex-start; }
+  .field label{ font-size:12px; color:var(--text-muted); font-weight:700; letter-spacing:.03em; }
+  input[type=text]{
+    background:var(--bg-panel);
+    border:2px solid rgba(247,243,232,0.15);
+    border-radius:10px;
+    color:var(--text-cream);
+    padding:10px 14px;
+    font-family:var(--font-display);
+    font-size:14px;
+    outline:none;
+    min-width:180px;
+  }
+  input[type=text]:focus{ border-color:var(--accent-yellow); }
+
+  .levels{ display:flex; gap:8px; }
+  .level-btn{
+    background:var(--bg-panel);
+    border:2px solid rgba(247,243,232,0.15);
+    color:var(--text-muted);
+    padding:9px 16px;
+    border-radius:10px;
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:13px;
+    cursor:pointer;
+    transition:.15s;
+  }
+  .level-btn:hover{ border-color:var(--accent-teal); }
+  .level-btn.active{
+    background:var(--accent-yellow);
+    border-color:var(--accent-yellow);
+    color:#20301F;
+  }
+
+  .board{
+    background:var(--bg-panel);
+    border-radius:20px;
+    padding:28px 24px;
+    margin-top:22px;
+    box-shadow: 0 20px 40px -20px rgba(0,0,0,0.5);
+    border:1px solid rgba(247,243,232,0.08);
+  }
+
+  .keys{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    justify-content:center;
+    padding:10px 4px 22px;
+    min-height:120px;
+    align-content:flex-start;
+  }
+  .key{
+    font-family:var(--font-mono);
+    font-size:19px;
+    background:var(--key-face);
+    color:#3B3226;
+    min-width:26px;
+    height:38px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:7px;
+    box-shadow: 0 3px 0 var(--key-shadow);
+    padding:0 3px;
+    transition:transform .08s, box-shadow .08s, background .15s, color .15s;
+    user-select:none;
+  }
+  .key.space{ min-width:16px; background:transparent; box-shadow:none; }
+  .key.correct{
+    background:var(--accent-teal);
+    color:#F7F3E8;
+    transform:translateY(2px);
+    box-shadow:0 1px 0 #3f5f52;
+  }
+  .key.wrong{
+    background:var(--accent-coral);
+    color:#fff;
+    transform:translateY(2px) rotate(-2deg);
+    box-shadow:0 1px 0 #a13c30;
+    animation:shake .25s;
+  }
+  .key.current{
+    outline:2px solid var(--accent-yellow);
+    outline-offset:2px;
+  }
+  @keyframes shake{
+    0%,100%{ transform:translateY(2px) rotate(0deg); }
+    25%{ transform:translateY(2px) rotate(-4deg); }
+    75%{ transform:translateY(2px) rotate(4deg); }
+  }
+
+  .typebox{
+    width:100%;
+    background:rgba(0,0,0,0.2);
+    border:2px solid rgba(247,243,232,0.15);
+    border-radius:12px;
+    color:var(--text-cream);
+    font-family:var(--font-mono);
+    font-size:16px;
+    padding:14px 16px;
+    outline:none;
+    resize:none;
+  }
+  .typebox:focus{ border-color:var(--accent-yellow); }
+  .typebox:disabled{ opacity:.5; }
+
+  .stats{
+    display:flex; gap:14px; flex-wrap:wrap;
+    margin-top:18px;
+    justify-content:center;
+  }
+  .stat{
+    background:var(--bg-deep);
+    border-radius:12px;
+    padding:12px 18px;
+    text-align:center;
+    min-width:100px;
+    border:1px solid rgba(247,243,232,0.08);
+  }
+  .stat .num{ font-family:var(--font-mono); font-size:22px; font-weight:700; color:var(--accent-yellow); }
+  .stat .lbl{ font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.06em; margin-top:2px; }
+
+  .actions{ display:flex; gap:10px; justify-content:center; margin-top:20px; flex-wrap:wrap; }
+  button.primary{
+    background:var(--accent-yellow);
+    color:#20301F;
+    border:none;
+    padding:12px 22px;
+    border-radius:10px;
+    font-weight:800;
+    font-family:var(--font-display);
+    font-size:14px;
+    cursor:pointer;
+    transition:.15s;
+  }
+  button.primary:hover{ filter:brightness(1.08); transform:translateY(-1px); }
+  button.ghost{
+    background:transparent;
+    color:var(--text-muted);
+    border:2px solid rgba(247,243,232,0.15);
+    padding:10px 20px;
+    border-radius:10px;
+    font-weight:700;
+    font-family:var(--font-display);
+    font-size:14px;
+    cursor:pointer;
+  }
+  button.ghost:hover{ border-color:var(--accent-teal); color:var(--text-cream); }
+
+  .history{ margin-top:34px; }
+  .history h2{
+    font-size:14px; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--text-muted); margin-bottom:12px; font-weight:800;
+  }
+  table{ width:100%; border-collapse:collapse; font-size:13px; }
+  th,td{ padding:10px 12px; text-align:left; border-bottom:1px solid rgba(247,243,232,0.08); }
+  th{ color:var(--text-muted); font-weight:700; text-transform:uppercase; font-size:11px; letter-spacing:.04em; }
+  td{ font-family:var(--font-mono); }
+  .empty-row td{ color:var(--text-muted); font-family:var(--font-display); font-style:italic; }
+
+  footer{ text-align:center; margin-top:36px; color:var(--text-muted); font-size:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Cidade dos Meninos · Inclusão Digital</div>
+    <h1>Teclado que <span>Transforma</span></h1>
+    <p class="sub">Pratique digitação letra por letra. Cada tecla acende quando você acerta — é assim que a gente aprende onde cada uma mora.</p>
+  </header>
+
+  <div class="setup">
+    <div class="field">
+      <label for="nome">Nome do aluno</label>
+      <input type="text" id="nome" placeholder="Digite seu nome" />
+    </div>
+    <div class="field">
+      <label>Nível</label>
+      <div class="levels">
+        <button class="level-btn active" data-level="iniciante">Iniciante</button>
+        <button class="level-btn" data-level="intermediario">Intermediário</button>
+        <button class="level-btn" data-level="avancado">Avançado</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="board">
+    <div class="keys" id="keys"></div>
+    <textarea class="typebox" id="typebox" rows="2" placeholder="Clique em 'Começar' e digite aqui..." disabled></textarea>
+
+    <div class="stats">
+      <div class="stat"><div class="num" id="statTime">0s</div><div class="lbl">Tempo</div></div>
+      <div class="stat"><div class="num" id="statPPM">0</div><div class="lbl">PPM</div></div>
+      <div class="stat"><div class="num" id="statAcc">100%</div><div class="lbl">Precisão</div></div>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="startBtn">Começar</button>
+      <button class="ghost" id="newTextBtn">Novo texto</button>
+    </div>
+  </div>
+
+  <div class="history">
+    <h2>Histórico da sessão</h2>
+    <table>
+      <thead>
+        <tr><th>Aluno</th><th>Nível</th><th>PPM</th><th>Precisão</th><th>Horário</th></tr>
+      </thead>
+      <tbody id="historyBody">
+        <tr class="empty-row"><td colspan="5">Nenhum exercício concluído ainda.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>Atividade Extensionista II — Tecnologia Aplicada à Inclusão Digital · Wanderson Luiz Falavinha</footer>
+</div>
+
+<script>
+  const TEXTS = {
+    iniciante: [
+      "as sad lala fada gala kaka lasa",
+      "sol lua flor casa mesa bola pipa",
+      "meu cao come pao no sofa da sala"
+    ],
+    intermediario: [
+      "a crianca aprende a usar o computador com paciencia e alegria",
+      "o mouse e o teclado abrem novas portas para o futuro dela",
+      "cada dia de aula e um passo a mais para um mundo cheio de oportunidades"
+    ],
+    avancado: [
+      "a inclusao digital transforma vidas ao abrir caminhos que antes pareciam distantes e inalcancaveis",
+      "aprender a digitar com confianca e o primeiro passo para explorar tudo o que a tecnologia pode oferecer",
+      "quando uma crianca descobre o que pode criar com um computador, a curiosidade vira motor de futuro"
+    ]
+  };
+
+  let currentLevel = "iniciante";
+  let currentText = "";
+  let startTime = null;
+  let timerInterval = null;
+  let finished = false;
+
+  const keysEl = document.getElementById('keys');
+  const typebox = document.getElementById('typebox');
+  const startBtn = document.getElementById('startBtn');
+  const newTextBtn = document.getElementById('newTextBtn');
+  const statTime = document.getElementById('statTime');
+  const statPPM = document.getElementById('statPPM');
+  const statAcc = document.getElementById('statAcc');
+  const historyBody = document.getElementById('historyBody');
+  const nomeInput = document.getElementById('nome');
+
+  function pickText(level){
+    const opts = TEXTS[level];
+    return opts[Math.floor(Math.random()*opts.length)];
+  }
+
+  function renderText(text){
+    keysEl.innerHTML = "";
+    [...text].forEach((ch, i) => {
+      const div = document.createElement('div');
+      div.className = 'key' + (ch === ' ' ? ' space' : '');
+      div.textContent = ch === ' ' ? '' : ch;
+      div.dataset.index = i;
+      keysEl.appendChild(div);
+    });
+    markCurrent(0);
+  }
+
+  function markCurrent(idx){
+    document.querySelectorAll('.key').forEach(k => k.classList.remove('current'));
+    const el = keysEl.children[idx];
+    if (el) el.classList.add('current');
+  }
+
+  function loadNewText(){
+    currentText = pickText(currentLevel);
+    renderText(currentText);
+    typebox.value = "";
+    resetStats();
+  }
+
+  function resetStats(){
+    startTime = null;
+    finished = false;
+    clearInterval(timerInterval);
+    statTime.textContent = "0s";
+    statPPM.textContent = "0";
+    statAcc.textContent = "100%";
+  }
+
+  function startExercise(){
+    typebox.disabled = false;
+    typebox.value = "";
+    typebox.focus();
+    loadNewText();
+  }
+
+  function tick(){
+    if (!startTime) return;
+    const secs = Math.floor((Date.now() - startTime) / 1000);
+    statTime.textContent = secs + "s";
+  }
+
+  function computeStats(typed){
+    let correctChars = 0;
+    for (let i = 0; i < typed.length && i < currentText.length; i++){
+      if (typed[i] === currentText[i]) correctChars++;
+    }
+    const totalTyped = typed.length || 1;
+    const accuracy = Math.round((correctChars / totalTyped) * 100);
+    const elapsedMin = Math.max((Date.now() - startTime) / 60000, 1/60);
+    const words = correctChars / 5;
+    const ppm = Math.round(words / elapsedMin);
+    return { accuracy: Math.min(accuracy,100), ppm: Math.max(ppm,0) };
+  }
+
+  function finishExercise(){
+    finished = true;
+    clearInterval(timerInterval);
+    typebox.disabled = true;
+    const { accuracy, ppm } = computeStats(typebox.value);
+    addHistoryRow(nomeInput.value.trim() || "Aluno sem nome", currentLevel, ppm, accuracy);
+  }
+
+  function addHistoryRow(nome, nivel, ppm, acc){
+    const emptyRow = historyBody.querySelector('.empty-row');
+    if (emptyRow) emptyRow.remove();
+    const tr = document.createElement('tr');
+    const now = new Date();
+    const time = now.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+    const nivelLabel = {iniciante:'Iniciante', intermediario:'Intermediário', avancado:'Avançado'}[nivel];
+    tr.innerHTML = `<td>${nome}</td><td>${nivelLabel}</td><td>${ppm}</td><td>${acc}%</td><td>${time}</td>`;
+    historyBody.prepend(tr);
+  }
+
+  typebox.addEventListener('input', () => {
+    if (finished) return;
+    if (!startTime){
+      startTime = Date.now();
+      timerInterval = setInterval(tick, 500);
+    }
+    const typed = typebox.value;
+    [...keysEl.children].forEach((keyEl, i) => {
+      keyEl.classList.remove('correct','wrong');
+      if (i < typed.length){
+        keyEl.classList.add(typed[i] === currentText[i] ? 'correct' : 'wrong');
+      }
+    });
+    markCurrent(Math.min(typed.length, currentText.length - 1));
+
+    const { accuracy, ppm } = computeStats(typed);
+    statAcc.textContent = accuracy + "%";
+    statPPM.textContent = ppm;
+
+    if (typed.length >= currentText.length){
+      finishExercise();
+    }
+  });
+
+  startBtn.addEventListener('click', startExercise);
+  newTextBtn.addEventListener('click', () => {
+    if (!typebox.disabled || finished){
+      loadNewText();
+      typebox.disabled = false;
+      typebox.focus();
+    }
+  });
+
+  document.querySelectorAll('.level-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentLevel = btn.dataset.level;
+      currentText = pickText(currentLevel);
+      renderText(currentText);
+      typebox.value = "";
+      typebox.disabled = true;
+      resetStats();
+    });
+  });
+
+  // initial render (preview, disabled until "Começar")
+  renderText(pickText(currentLevel));
+</script>
+</body>
+</html>
